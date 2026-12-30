@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { TrendingUp } from "lucide-react";
-import { DEFAULT_SCENARIO, SLIDER_FIELDS } from "../constants/simulator.js";
+import { DEFAULT_SCENARIO, SCENARIO_PRESETS, SLIDER_FIELDS } from "../constants/simulator.js";
 import { calculateRoutineSimulation } from "../utils/simulator.js";
 import { ActiveDonut } from "../components/ActiveDonut.jsx";
 
@@ -19,6 +19,12 @@ export function WhatIfPage({
   const activeRoutine = simulation.routineDonut[activeRoutineIndex] || simulation.routineDonut[0];
   const activeBalance = simulation.balanceDonut[activeBalanceIndex] || simulation.balanceDonut[0];
 
+  function matchesPreset(presetScenario) {
+    return Object.keys(presetScenario).every(
+      (key) => Number(scenario[key]) === Number(presetScenario[key])
+    );
+  }
+
   return (
     <section className="page-wrap page-wrap--wide" aria-labelledby="whatif-heading">
       <div className="overline">Explore a different routine</div>
@@ -33,6 +39,21 @@ export function WhatIfPage({
         <div className="panel simulator-controls">
           <div className="overline">Your proposed routine</div>
           <h3>Adjust your daily habits</h3>
+
+          <div className="preset-group" role="group" aria-label="Routine presets">
+            {SCENARIO_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className={`filter-pill ${matchesPreset(preset.scenario) ? "is-active" : ""}`}
+                aria-pressed={matchesPreset(preset.scenario)}
+                title={preset.description}
+                onClick={() => onResetScenario(preset.scenario)}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
 
           {SLIDER_FIELDS.map((item) => {
             const sliderId = `${formIds}-slider-${item.key}`;
