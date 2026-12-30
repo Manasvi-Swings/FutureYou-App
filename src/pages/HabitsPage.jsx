@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
-import { motion } from "framer-motion";
-import { Check, Flame, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Check, Flame, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { HABIT_CATEGORIES } from "../constants/habits.js";
 import { ProgressBar } from "../components/ProgressBar.jsx";
 
@@ -14,6 +13,7 @@ export function HabitsPage({
   streak = 0,
   onToggleHabit,
   onAddHabit,
+  onUpdateHabit,
   onDeleteHabit,
   onResetToday
 }) {
@@ -21,6 +21,9 @@ export function HabitsPage({
   const [newHabit, setNewHabit] = useState("");
   const [habitCategory, setHabitCategory] = useState("Personal");
   const [activeCategory, setActiveCategory] = useState("All");
+  const [editingId, setEditingId] = useState(null);
+  const [editName, setEditName] = useState("");
+  const [editCategory, setEditCategory] = useState("Personal");
 
   const categories = ["All", ...new Set(habits.map((h) => h.category))];
   const visibleHabits =
@@ -32,6 +35,24 @@ export function HabitsPage({
     e.preventDefault();
     if (onAddHabit(newHabit, habitCategory)) {
       setNewHabit("");
+    }
+  }
+
+  function startEditing(habit) {
+    setEditingId(habit.id);
+    setEditName(habit.name);
+    setEditCategory(habit.category);
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+    setEditName("");
+  }
+
+  function saveEdit(e, id) {
+    e.preventDefault();
+    if (onUpdateHabit?.(id, { name: editName, category: editCategory })) {
+      setEditingId(null);
     }
   }
 
@@ -97,28 +118,76 @@ export function HabitsPage({
               : `No habits in ${activeCategory} yet.`}
           </p>
         ) : (
-          visibleHabits.map((h) => (
-            <div className={`habit-row habit-manage ${h.done ? "is-done" : ""}`} key={h.id}>
-              <button
-                type="button"
-                className="habit-toggle"
-                onClick={() => onToggleHabit(h.id)}
-                aria-pressed={h.done}
-              >
-                <span className="tick" aria-hidden="true"><Check size={14} /></span>
-                <span>{h.name}<small>{h.category}</small></span>
-              </button>
+          visibleHabits.map((h) => {
+            const isEditing = editingId === h.id;
+            return (
+              <div className={`habit-row habit-manage ${h.done ? "is-done" : ""}`} key={h.id}>
+                {isEditing ? (
+                  <form className="habit-edit-form" onSubmit={(e) => saveEdit(e, h.id)}>
+                    <input
+                      aria-label="Edit habit name"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      required
+                    />
+                    <select
+                      aria-label="Edit habit category"
+                      value={editCategory}
+                      onChange={(e) => setEditCategory(e.target.value)}
+                    >
+                      {HABIT_CATEGORIES.map((category) => (
+                        <option key={category}>{category}</option>
+                      ))}
+                    </select>
+                    <button type="submit" className="icon-btn" aria-label="Save habit changes">
+                      <Check size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label="Cancel editing habit"
+                      onClick={cancelEditing}
+                    >
+                      <X size={16} aria-hidden="true" />
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="habit-toggle"
+                      onClick={() => onToggleHabit(h.id)}
+                      aria-pressed={h.done}
+                    >
+                      <span className="tick" aria-hidden="true"><Check size={14} /></span>
+                      <span>{h.name}<small>{h.category}</small></span>
+                    </button>
 
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label={`Delete habit ${h.name}`}
-                onClick={() => onDeleteHabit(h.id)}
-              >
-                <Trash2 size={16} aria-hidden="true" />
-              </button>
-            </div>
-          ))
+                    <div className="row-actions">
+                      {onUpdateHabit && (
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={`Edit habit ${h.name}`}
+                          onClick={() => startEditing(h)}
+                        >
+                          <Pencil size={15} aria-hidden="true" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-label={`Delete habit ${h.name}`}
+                        onClick={() => onDeleteHabit(h.id)}
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })
         )}
 
         <form className="inline-form" onSubmit={handleSubmit}>
@@ -152,14 +221,12 @@ export function HabitsPage({
             </select>
           </div>
 
-          <motion.button
-            className="primary-btn"
+          <button
+            className={`primary-btn ${reduceMotion ? "" : "btn-interactive"}`}
             type="submit"
-            whileHover={reduceMotion ? undefined : { scale: 1.03 }}
-            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
           >
             <Plus size={16} aria-hidden="true" /> Add habit
-          </motion.button>
+          </button>
         </form>
       </div>
     </section>
