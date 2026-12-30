@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 
 export function GoalCard({
   goal,
@@ -6,11 +7,39 @@ export function GoalCard({
   updateDraft,
   onUpdateDraftChange,
   onAddUpdate,
+  onUpdateGoal,
+  onDeleteGoalUpdate,
   onToggleGoal,
-  onDeleteGoal,
-  extraActions,
-  updateActionRenderer
+  onDeleteGoal
 }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState(goal.title);
+  const [editType, setEditType] = useState(goal.type);
+  const [editNext, setEditNext] = useState(goal.nextStep || "");
+  const [editToday, setEditToday] = useState(goal.todayAction || "");
+
+  function startEditing() {
+    setEditTitle(goal.title);
+    setEditType(goal.type);
+    setEditNext(goal.nextStep || "");
+    setEditToday(goal.todayAction || "");
+    setIsEditing(true);
+  }
+
+  function handleSave(e) {
+    e.preventDefault();
+    if (
+      onUpdateGoal?.(goal.id, {
+        title: editTitle,
+        type: editType,
+        nextStep: editNext,
+        todayAction: editToday
+      })
+    ) {
+      setIsEditing(false);
+    }
+  }
+
   return (
     <article className={`goal-card ${goal.completed ? "goal-complete" : ""}`}>
       <div className="goal-card-top">
@@ -19,7 +48,16 @@ export function GoalCard({
         </span>
 
         <div className="goal-actions">
-          {extraActions}
+          {onUpdateGoal && !isEditing && (
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={`Edit goal ${goal.title}`}
+              onClick={startEditing}
+            >
+              <Pencil size={15} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             className="icon-btn"
@@ -31,20 +69,84 @@ export function GoalCard({
         </div>
       </div>
 
-      <h3>{goal.title}</h3>
+      {isEditing ? (
+        <form className="goal-edit-form" onSubmit={handleSave}>
+          <div className="field">
+            <label className="field-label" htmlFor={`${updateId}-edit-title`}>
+              Goal title
+            </label>
+            <input
+              id={`${updateId}-edit-title`}
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              required
+            />
+          </div>
 
-      {goal.nextStep && (
-        <div className="goal-detail">
-          <span>Next step</span>
-          <p>{goal.nextStep}</p>
-        </div>
-      )}
+          <div className="field">
+            <label className="field-label" htmlFor={`${updateId}-edit-type`}>
+              Type
+            </label>
+            <select
+              id={`${updateId}-edit-type`}
+              value={editType}
+              onChange={(e) => setEditType(e.target.value)}
+            >
+              <option>Short-term</option>
+              <option>Long-term</option>
+            </select>
+          </div>
 
-      {goal.todayAction && (
-        <div className="goal-detail today-action">
-          <span>Today's action</span>
-          <p>{goal.todayAction}</p>
-        </div>
+          <div className="field">
+            <label className="field-label" htmlFor={`${updateId}-edit-next`}>
+              Next step
+            </label>
+            <input
+              id={`${updateId}-edit-next`}
+              value={editNext}
+              onChange={(e) => setEditNext(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label className="field-label" htmlFor={`${updateId}-edit-today`}>
+              Today's action
+            </label>
+            <textarea
+              id={`${updateId}-edit-today`}
+              rows={2}
+              value={editToday}
+              onChange={(e) => setEditToday(e.target.value)}
+            />
+          </div>
+
+          <div className="row-actions">
+            <button type="submit" className="primary-btn">
+              <Check size={15} aria-hidden="true" /> Save
+            </button>
+            <button type="button" className="light-btn" onClick={() => setIsEditing(false)}>
+              <X size={15} aria-hidden="true" /> Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <h3>{goal.title}</h3>
+
+          {goal.nextStep && (
+            <div className="goal-detail">
+              <span>Next step</span>
+              <p>{goal.nextStep}</p>
+            </div>
+          )}
+
+          {goal.todayAction && (
+            <div className="goal-detail today-action">
+              <span>Today's action</span>
+              <p>{goal.todayAction}</p>
+            </div>
+          )}
+        </>
       )}
 
       <div className="update-area">
@@ -78,7 +180,16 @@ export function GoalCard({
                 <span>{u.date}</span>
                 {u.text}
               </p>
-              {updateActionRenderer?.(goal.id, i, u)}
+              {onDeleteGoalUpdate && (
+                <button
+                  type="button"
+                  className="icon-btn icon-btn--compact"
+                  aria-label={`Remove progress update from ${u.date}`}
+                  onClick={() => onDeleteGoalUpdate(goal.id, i)}
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
             </div>
           ))}
         </div>
