@@ -1,32 +1,66 @@
-Unique Selling Points (USPs)
+# Future You
 
-**Future You** is more than a conventional habit tracker. It is a personal growth companion designed to help users connect their everyday actions with their long-term aspirations and become more intentional about the person they want to become.
+**Future You** is more than a conventional habit tracker. It is a calm personal growth workspace designed to help users connect their everyday actions with their long-term aspirations and stay intentional about the person they want to become.
+
+## Features
 
 ### 1. Future-Self Perspective
-Instead of focusing only on daily tasks and reminders, Future You encourages users to think about the person they want to become. Its Future-Self Letter feature uses Google's Gemini AI to generate personalised, encouraging letters based on the user's habits and goals.
+Instead of focusing only on daily tasks and reminders, Future You encourages users to reflect on the person they want to become. The **Future Letter** page generates personalised reflections locally or via Google's Gemini AI (`/api/generate-letter`) with selectable tones (`Encouraging`, `Direct`, `Reflective`), copy-to-clipboard, and a local letter archive.
 
-### 2. Connecting Habits with Long-Term Goals
-Future You brings habit tracking and goal management together in one place. Users can track their daily routines while setting short-term and long-term goals, making it easier to connect small, consistent actions with bigger ambitions.
+### 2. Daily Habits with Streaks & Rollover
+Track daily routines with automatic midnight rollover, consecutive-day streak badges, category filter pills, inline editing, and a one-click reset action.
 
-### 3. Interactive "What If?" Routine Simulator
-Users can experiment with changes to their daily routines, such as increasing study time, improving sleep, exercising more or reducing screen time. The simulator uses predefined calculations to illustrate how these adjustments could shape their weekly schedule and balance.
+### 3. Connecting Habits with Long-Term Goals
+Manage short-term and long-term goals with status and horizon filters, inline editing, progress logs, and individual update deletion.
 
-### 4. Personalised AI-Powered Reflection
-The Gemini-powered Future-Self Letter feature transforms the user's habit and goal information into a personalised reflection. Rather than providing generic motivational quotes, it generates an encouraging message grounded in the information the user has entered.
+### 4. Interactive "What If?" Routine Simulator
+Experiment with study, sleep, exercise, and screen time sliders or jump between **Balanced**, **Deep Focus**, and **Recovery** presets. Interactive donut charts show weekly totals and waking-day balance.
 
-### 5. Daily Motivation and Progress Awareness
-Daily motivational notes, progress visualisations and habit tracking encourage users to stay aware of their efforts and maintain consistency. The focus is on recognising progress rather than demanding perfection.
+### 5. Local-First Privacy & Backups
+All habits, goals, streaks, simulator preferences, letter archives, and theme settings stay in browser `localStorage` with no account required. Export or import your full workspace as a JSON backup right from the sidebar.
 
-### 6. Simple, Distraction-Free Experience
-The application combines a clean, minimal interface with light and dark themes, smooth animations and intuitive navigation. Its design aims to make personal growth feel approachable rather than overwhelming.
+### 6. Accessible Day & Night Design
+Built with light and dark themes, `prefers-reduced-motion` support, live screen-reader announcements, an error boundary, and keyboard shortcuts (`1`–`5`) for switching views.
 
-### 7. Lightweight and Accessible MVP
-Future You uses browser LocalStorage to preserve habits, goals and theme preferences without requiring users to create an account for the current MVP. This keeps the initial experience simple and reduces setup requirements.
+## Getting Started
 
-### What Makes Future You Different?
+```bash
+npm ci
+cp .env.example .env   # Optional: add GEMINI_API_KEY for AI letters
+npm run dev
+```
 
-Most habit trackers focus on recording what users have already done. Future You takes a more forward-looking approach by bringing together **daily habits, long-term goals, routine experimentation and AI-powered future-self reflection** in one experience.
+## Scripts
 
-Its central idea is simple:
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Build the production bundle with vendor chunking |
+| `npm run lint` | Run `oxlint` across `src/` and `api/` |
+| `npm test` | Run unit tests via `node --test` |
+| `npm run preview` | Preview the production build locally |
+
+## Environment Variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | For AI letters | Google Gemini API key used by `api/generate-letter.js` |
+| `GEMINI_MODEL` | Optional | Model override (defaults to `gemini-3.8-flash`) |
+
+## Project Structure
+
+```text
+api/generate-letter.js   Vercel serverless function for Gemini letters
+src/constants/           Domain defaults, keys, presets, colors, navigation
+src/utils/               Pure helpers (dates, storage, streaks, math, backup)
+src/hooks/               Custom React hooks for state and persistence
+src/components/          Shared UI components and ErrorBoundary
+src/pages/               Today, My Habits, Future Goals, What If?, Future Letter
+tests/                   Unit tests using Node's built-in test runner
+```
+
+## What Makes Future You Different?
+
+Most habit trackers focus on recording what users have already done. Future You brings together **daily habits, long-term goals, routine experimentation, and AI-powered future-self reflection** in one calm experience.
 
 > **Your future is shaped by the choices you make today. Future You helps you make those choices count.**
