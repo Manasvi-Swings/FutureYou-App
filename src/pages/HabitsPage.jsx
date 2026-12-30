@@ -20,6 +20,13 @@ export function HabitsPage({
   const formIds = useId();
   const [newHabit, setNewHabit] = useState("");
   const [habitCategory, setHabitCategory] = useState("Personal");
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  const categories = ["All", ...new Set(habits.map((h) => h.category))];
+  const visibleHabits =
+    activeCategory === "All"
+      ? habits
+      : habits.filter((h) => h.category === activeCategory);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -57,8 +64,22 @@ export function HabitsPage({
 
         <ProgressBar value={habitProgress} label="Habit completion for today" />
 
-        {completed > 0 && onResetToday && (
-          <div className="habits-toolbar">
+        <div className="habits-toolbar">
+          <div className="filter-pills" role="group" aria-label="Filter habits by category">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`filter-pill ${activeCategory === category ? "is-active" : ""}`}
+                aria-pressed={activeCategory === category}
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          {completed > 0 && onResetToday && (
             <button
               type="button"
               className="subtle-btn"
@@ -66,31 +87,39 @@ export function HabitsPage({
             >
               <RotateCcw size={14} aria-hidden="true" /> Reset today
             </button>
-          </div>
+          )}
+        </div>
+
+        {visibleHabits.length === 0 ? (
+          <p className="helper-text empty-filter-text">
+            {habits.length === 0
+              ? "No habits yet. Add your first small promise below."
+              : `No habits in ${activeCategory} yet.`}
+          </p>
+        ) : (
+          visibleHabits.map((h) => (
+            <div className={`habit-row habit-manage ${h.done ? "is-done" : ""}`} key={h.id}>
+              <button
+                type="button"
+                className="habit-toggle"
+                onClick={() => onToggleHabit(h.id)}
+                aria-pressed={h.done}
+              >
+                <span className="tick" aria-hidden="true"><Check size={14} /></span>
+                <span>{h.name}<small>{h.category}</small></span>
+              </button>
+
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={`Delete habit ${h.name}`}
+                onClick={() => onDeleteHabit(h.id)}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </button>
+            </div>
+          ))
         )}
-
-        {habits.map((h) => (
-          <div className={`habit-row habit-manage ${h.done ? "is-done" : ""}`} key={h.id}>
-            <button
-              type="button"
-              className="habit-toggle"
-              onClick={() => onToggleHabit(h.id)}
-              aria-pressed={h.done}
-            >
-              <span className="tick" aria-hidden="true"><Check size={14} /></span>
-              <span>{h.name}<small>{h.category}</small></span>
-            </button>
-
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={`Delete habit ${h.name}`}
-              onClick={() => onDeleteHabit(h.id)}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-            </button>
-          </div>
-        ))}
 
         <form className="inline-form" onSubmit={handleSubmit}>
           <div className="form-span overline">Create a personal habit</div>
