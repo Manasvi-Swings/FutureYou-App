@@ -1407,7 +1407,9 @@ width: 100%;
   .primary-btn,
   .light-btn,
   .subtle-btn,
-  .progress-fill {
+  .progress-fill,
+  .filter-pill,
+  .btn-interactive {
     transition: none;
   }
 }
