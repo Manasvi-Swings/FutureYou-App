@@ -8,7 +8,9 @@ export function GoalsPage({
   goals,
   completedGoals,
   onAddGoal,
+  onUpdateGoal,
   onAddGoalUpdate,
+  onDeleteGoalUpdate,
   onToggleGoal,
   onDeleteGoal
 }) {
@@ -18,6 +20,16 @@ export function GoalsPage({
   const [goalNext, setGoalNext] = useState("");
   const [goalToday, setGoalToday] = useState("");
   const [updates, setUpdates] = useState({});
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [typeFilter, setTypeFilter] = useState("All");
+
+  const visibleGoals = goals.filter((goal) => {
+    const matchesStatus =
+      statusFilter === "All" ||
+      (statusFilter === "Active" ? !goal.completed : goal.completed);
+    const matchesType = typeFilter === "All" || goal.type === typeFilter;
+    return matchesStatus && matchesType;
+  });
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -124,9 +136,42 @@ export function GoalsPage({
         </form>
       </div>
 
-      <div className="goal-list-heading">
-        <div className="overline">Your personal roadmap</div>
-        <h2>One step at a time</h2>
+      <div className="goal-list-heading goal-list-heading--row">
+        <div>
+          <div className="overline">Your personal roadmap</div>
+          <h2>One step at a time</h2>
+        </div>
+
+        {goals.length > 0 && (
+          <div className="goal-filters">
+            <div className="filter-pills" role="group" aria-label="Filter goals by status">
+              {["All", "Active", "Completed"].map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className={`filter-pill ${statusFilter === status ? "is-active" : ""}`}
+                  aria-pressed={statusFilter === status}
+                  onClick={() => setStatusFilter(status)}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+            <div className="filter-pills" role="group" aria-label="Filter goals by horizon">
+              {["All", "Short-term", "Long-term"].map((horizon) => (
+                <button
+                  key={horizon}
+                  type="button"
+                  className={`filter-pill ${typeFilter === horizon ? "is-active" : ""}`}
+                  aria-pressed={typeFilter === horizon}
+                  onClick={() => setTypeFilter(horizon)}
+                >
+                  {horizon}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {goals.length === 0 && (
@@ -137,8 +182,16 @@ export function GoalsPage({
         </div>
       )}
 
+      {goals.length > 0 && visibleGoals.length === 0 && (
+        <div className="empty-state">
+          <Target size={30} aria-hidden="true" />
+          <h3>No matching goals</h3>
+          <p>Try switching the status or horizon filter above.</p>
+        </div>
+      )}
+
       <div className="goals-list">
-        {goals.map((g) => (
+        {visibleGoals.map((g) => (
           <GoalCard
             key={g.id}
             goal={g}
@@ -146,6 +199,8 @@ export function GoalsPage({
             updateDraft={updates[g.id] || ""}
             onUpdateDraftChange={handleDraftChange}
             onAddUpdate={handleAddUpdate}
+            onUpdateGoal={onUpdateGoal}
+            onDeleteGoalUpdate={onDeleteGoalUpdate}
             onToggleGoal={onToggleGoal}
             onDeleteGoal={onDeleteGoal}
           />
