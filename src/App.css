@@ -548,8 +548,8 @@ opacity: 0.72;
 }
 
 .stat-icon.sand {
-  background: #efe6d4;
-  color: #6b5530;
+  background: var(--p-sand-bg);
+  color: var(--p-sand-ink);
 }
 
 .stat-card strong,
