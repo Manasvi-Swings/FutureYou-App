@@ -9,26 +9,27 @@ import { createId } from "../utils/id.js";
 import { readStorage, writeStorage } from "../utils/storage.js";
 import { calculateStreak } from "../utils/streaks.js";
 
+function loadHabitsForDate(dateKey) {
+  const saved = readStorage(HABITS_STORAGE_KEY, INITIAL_HABITS);
+  const base = Array.isArray(saved) ? saved : INITIAL_HABITS;
+  const lastDate = readStorage(HABIT_LAST_DATE_KEY, null);
+  if (lastDate && lastDate !== dateKey) {
+    return base.map((h) => ({ ...h, done: false }));
+  }
+  return base;
+}
+
 export function useHabits(dateKey, onAnnounce) {
-  const [habits, setHabits] = useState(() => {
-    const saved = readStorage(HABITS_STORAGE_KEY, INITIAL_HABITS);
-    return Array.isArray(saved) ? saved : INITIAL_HABITS;
-  });
+  const [habits, setHabits] = useState(() => loadHabitsForDate(dateKey));
 
   const [habitHistory, setHabitHistory] = useState(() => {
     const saved = readStorage(HABIT_HISTORY_KEY, {});
     return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   });
 
-  // Auto-reset daily checkmarks when the calendar day rolls over.
   useEffect(() => {
-    const lastDate = readStorage(HABIT_LAST_DATE_KEY, null);
-    if (lastDate && lastDate !== dateKey) {
-      setHabits((current) => current.map((h) => ({ ...h, done: false })));
-      onAnnounce?.("New day started. Your daily habits have been reset.");
-    }
     writeStorage(HABIT_LAST_DATE_KEY, dateKey);
-  }, [dateKey, onAnnounce]);
+  }, [dateKey]);
 
   useEffect(() => {
     writeStorage(HABITS_STORAGE_KEY, habits);
@@ -38,46 +39,56 @@ export function useHabits(dateKey, onAnnounce) {
     writeStorage(HABIT_HISTORY_KEY, habitHistory);
   }, [habitHistory]);
 
-  useEffect(() => {
-    const completedCount = habits.filter((h) => h.done).length;
+  function syncHistory(nextHabits) {
+    const count = nextHabits.filter((h) => h.done).length;
     setHabitHistory((current) => {
-      if (current[dateKey] === completedCount) return current;
-      return { ...current, [dateKey]: completedCount };
+      if (current[dateKey] === count) return current;
+      return { ...current, [dateKey]: count };
     });
-  }, [habits, dateKey]);
+  }
 
   const completedCount = habits.filter((h) => h.done).length;
   const habitProgress = habits.length
     ? Math.round((completedCount / habits.length) * 100)
     : 0;
-  const streak = calculateStreak(habitHistory, dateKey, 1);
+  const streak = calculateStreak(
+    { ...habitHistory, [dateKey]: completedCount },
+    dateKey,
+    1
+  );
 
   function addHabit(name, category = "Personal") {
     const trimmed = name.trim();
     if (!trimmed) return false;
-    setHabits((current) => [
-      ...current,
-      {
-        id: createId("habit"),
-        name: trimmed,
-        category,
-        done: false,
-        custom: true
-      }
-    ]);
+    setHabits((current) => {
+      const next = [
+        ...current,
+        {
+          id: createId("habit"),
+          name: trimmed,
+          category,
+          done: false,
+          custom: true
+        }
+      ];
+      syncHistory(next);
+      return next;
+    });
     onAnnounce?.(`Added habit ${trimmed}.`);
     return true;
   }
 
   function toggleHabit(id) {
-    setHabits((current) =>
-      current.map((h) => {
+    setHabits((current) => {
+      const next = current.map((h) => {
         if (h.id !== id) return h;
         const nextDone = !h.done;
         onAnnounce?.(`${h.name} marked ${nextDone ? "completed" : "incomplete"}.`);
         return { ...h, done: nextDone };
-      })
-    );
+      });
+      syncHistory(next);
+      return next;
+    });
   }
 
   function updateHabit(id, updates) {
@@ -102,12 +113,18 @@ export function useHabits(dateKey, onAnnounce) {
     setHabits((current) => {
       const target = current.find((h) => h.id === id);
       if (target) onAnnounce?.(`Removed habit ${target.name}.`);
-      return current.filter((h) => h.id !== id);
+      const next = current.filter((h) => h.id !== id);
+      syncHistory(next);
+      return next;
     });
   }
 
   function resetTodayHabits() {
-    setHabits((current) => current.map((h) => ({ ...h, done: false })));
+    setHabits((current) => {
+      const next = current.map((h) => ({ ...h, done: false }));
+      syncHistory(next);
+      return next;
+    });
     onAnnounce?.("Reset all habits for today.");
   }
 
