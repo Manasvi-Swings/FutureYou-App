@@ -142,6 +142,25 @@ export function TodayPage({
             <span className="note-date">Today's reminder · {dateKey}</span>
           </div>
 
+          {goals.find((g) => !g.completed) && (
+            <div className="goal-preview">
+              <div className="overline">Active focus goal</div>
+              <h3>{goals.find((g) => !g.completed).title}</h3>
+              <p>
+                {goals.find((g) => !g.completed).nextStep ||
+                  goals.find((g) => !g.completed).todayAction ||
+                  "Pick one small action today to keep this moving."}
+              </p>
+              <button
+                type="button"
+                className="subtle-btn"
+                onClick={() => onNavigate("Future Goals")}
+              >
+                Open goals <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
           <div className="future-preview">
             <div className="overline">A note from your future self</div>
             <h3>A little reminder of who we're becoming.</h3>
