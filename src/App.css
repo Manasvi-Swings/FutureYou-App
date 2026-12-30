@@ -844,7 +844,8 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: #7a8290;
+  color: var(--p-muted);
+  opacity: 0.85;
 }
 
 .goal-summary-strip {
