@@ -1304,18 +1304,29 @@ async function generateAiLetter() {
   </>
 )}
             </article>
-<button
-  type="button"
-  className="primary-btn"
-  onClick={() => {
-  setAiLetter("");
-  setLetterVersion(v => v + 1);
-}}
-  disabled={isGenerating}
->
-  <Sparkles size={16} aria-hidden="true" />
-  {isGenerating ? "Writing your letter..." : "Generate with AI"}
-</button>
+<div className="letter-actions">
+  <button
+    type="button"
+    className="primary-btn"
+    onClick={generateAiLetter}
+    disabled={isGenerating}
+  >
+    <Sparkles size={16} aria-hidden="true" />
+    {isGenerating ? "Writing your letter..." : "Generate with AI"}
+  </button>
+  <button
+    type="button"
+    className="light-btn"
+    onClick={() => {
+      setAiLetter("");
+      setAiError("");
+      setLetterVersion(v => v + 1);
+    }}
+    disabled={isGenerating}
+  >
+    Show another reflection
+  </button>
+</div>
 
 {aiError && (
   <p role="alert" className="letter-hint">{aiError}</p>
