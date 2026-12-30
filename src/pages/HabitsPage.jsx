@@ -1,0 +1,116 @@
+import { useId, useState } from "react";
+import { motion } from "framer-motion";
+import { Check, Plus, Trash2 } from "lucide-react";
+import { HABIT_CATEGORIES } from "../constants/habits.js";
+import { ProgressBar } from "../components/ProgressBar.jsx";
+
+export function HabitsPage({
+  pageHeadingRef,
+  title,
+  reduceMotion,
+  habits,
+  completed,
+  habitProgress,
+  onToggleHabit,
+  onAddHabit,
+  onDeleteHabit
+}) {
+  const formIds = useId();
+  const [newHabit, setNewHabit] = useState("");
+  const [habitCategory, setHabitCategory] = useState("Personal");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (onAddHabit(newHabit, habitCategory)) {
+      setNewHabit("");
+    }
+  }
+
+  return (
+    <section className="page-wrap" aria-labelledby="habits-heading">
+      <div className="overline">Build your own routine</div>
+      <h1 id="habits-heading" className="page-title" ref={pageHeadingRef} tabIndex={-1}>
+        {title}
+      </h1>
+      <p className="page-description">
+        Choose the habits that matter to your life. Add, complete or remove them whenever you need.
+      </p>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <div className="overline">Today's progress</div>
+            <h3>{completed} of {habits.length} completed</h3>
+          </div>
+          <strong className="progress-number">{habitProgress}%</strong>
+        </div>
+
+        <ProgressBar value={habitProgress} label="Habit completion for today" />
+
+        {habits.map((h) => (
+          <div className={`habit-row habit-manage ${h.done ? "is-done" : ""}`} key={h.id}>
+            <button
+              type="button"
+              className="habit-toggle"
+              onClick={() => onToggleHabit(h.id)}
+              aria-pressed={h.done}
+            >
+              <span className="tick" aria-hidden="true"><Check size={14} /></span>
+              <span>{h.name}<small>{h.category}</small></span>
+            </button>
+
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={`Delete habit ${h.name}`}
+              onClick={() => onDeleteHabit(h.id)}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+
+        <form className="inline-form" onSubmit={handleSubmit}>
+          <div className="form-span overline">Create a personal habit</div>
+
+          <div className="field">
+            <label className="field-label" htmlFor={`${formIds}-habit-name`}>
+              Habit name
+            </label>
+            <input
+              id={`${formIds}-habit-name`}
+              value={newHabit}
+              onChange={(e) => setNewHabit(e.target.value)}
+              placeholder="e.g. Read 10 pages"
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label className="field-label" htmlFor={`${formIds}-habit-category`}>
+              Category
+            </label>
+            <select
+              id={`${formIds}-habit-category`}
+              value={habitCategory}
+              onChange={(e) => setHabitCategory(e.target.value)}
+            >
+              {HABIT_CATEGORIES.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+          </div>
+
+          <motion.button
+            className="primary-btn"
+            type="submit"
+            whileHover={reduceMotion ? undefined : { scale: 1.03 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+          >
+            <Plus size={16} aria-hidden="true" /> Add habit
+          </motion.button>
+        </form>
+      </div>
+    </section>
+  );
+}
