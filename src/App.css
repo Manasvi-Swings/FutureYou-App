@@ -19,6 +19,8 @@
   --p-success: #2e5b44;
   --p-success-bg: #dce8e0;
   --p-note: #dce6ee;
+  --p-sand-bg: #efe6d4;
+  --p-sand-ink: #6b5530;
   --p-hero-tag: rgba(243, 241, 236, 0.12);
   --chart-grid: rgba(29, 37, 48, 0.12);
   --overlay-border: rgba(243, 241, 236, 0.12);
@@ -66,6 +68,8 @@
   --p-success: #8fbfa3;
   --p-success-bg: #24332b;
   --p-note: #243140;
+  --p-sand-bg: #362e22;
+  --p-sand-ink: #e0c690;
   --p-hero-tag: rgba(18, 22, 28, 0.12);
   --chart-grid: rgba(238, 241, 244, 0.14);
   --overlay-border: rgba(18, 22, 28, 0.2);
