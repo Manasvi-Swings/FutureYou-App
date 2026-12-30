@@ -930,7 +930,7 @@ textarea::placeholder {
 }
 
 .goal-card.goal-complete {
-  background: #f7f6f2;
+  background: var(--p-surface);
 }
 
 .goal-card-top {
