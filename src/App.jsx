@@ -1165,7 +1165,7 @@ async function generateAiLetter() {
                   <header className="chart-card-header">
                     <div>
                       <div className="overline">Weekly mix</div>
-                      <h3>Pie chart — donut active</h3>
+                      <h3>Weekly time mix</h3>
                       <p className="chart-hint">Hover a slice for the detail overlay.</p>
                     </div>
                     <div className="chart-card-trend">
