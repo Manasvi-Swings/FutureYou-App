@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Flame, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { HABIT_CATEGORIES } from "../constants/habits.js";
 import { ProgressBar } from "../components/ProgressBar.jsx";
 
@@ -11,9 +11,11 @@ export function HabitsPage({
   habits,
   completed,
   habitProgress,
+  streak = 0,
   onToggleHabit,
   onAddHabit,
-  onDeleteHabit
+  onDeleteHabit,
+  onResetToday
 }) {
   const formIds = useId();
   const [newHabit, setNewHabit] = useState("");
@@ -42,10 +44,30 @@ export function HabitsPage({
             <div className="overline">Today's progress</div>
             <h3>{completed} of {habits.length} completed</h3>
           </div>
-          <strong className="progress-number">{habitProgress}%</strong>
+          <div className="habits-meta">
+            {streak > 0 && (
+              <span className="streak-badge" aria-label={`${streak} day streak`}>
+                <Flame size={14} aria-hidden="true" />
+                {streak}d streak
+              </span>
+            )}
+            <strong className="progress-number">{habitProgress}%</strong>
+          </div>
         </div>
 
         <ProgressBar value={habitProgress} label="Habit completion for today" />
+
+        {completed > 0 && onResetToday && (
+          <div className="habits-toolbar">
+            <button
+              type="button"
+              className="subtle-btn"
+              onClick={onResetToday}
+            >
+              <RotateCcw size={14} aria-hidden="true" /> Reset today
+            </button>
+          </div>
+        )}
 
         {habits.map((h) => (
           <div className={`habit-row habit-manage ${h.done ? "is-done" : ""}`} key={h.id}>
